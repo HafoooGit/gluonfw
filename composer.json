@@ -30,8 +30,13 @@
         }
     },
     "scripts": {
-        "post-root-package-install": "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+        "post-create-project-cmd": "App\\Core\\Installer::postCreateProject",
+        "configure": "App\\Core\\Installer::configure",
         "test": "@php tests/run.php"
     },
-    "minimum-stability": "stable"
+    "minimum-stability": "stable",
+    "scripts-descriptions": {
+        "configure": "Interactively (re)create the .env file",
+        "test": "Run the test suite"
+    }
 }

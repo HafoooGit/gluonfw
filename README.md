@@ -22,7 +22,18 @@ composer create-project hafooo/gluonfw myproject
 cd myproject
 ```
 
-The installation creates `.env` from `.env.example`. Point your web server document root to the `public/` directory. Open the project in a browser — the welcome page confirms the framework is running.
+After the files are installed, a short setup asks for the configuration and writes `.env`:
+
+```
+Environment (production/development) [production]:
+Default language [en]:
+Available languages, comma separated [en]:
+Configure a database? [y/N]
+```
+
+Press Enter to accept the value in brackets. With `--no-interaction` (or when no terminal is available) all defaults are used without asking. Run the setup again later with `composer configure`.
+
+Point your web server document root to the `public/` directory. Open the project in a browser — the welcome page confirms the framework is running.
 
 ---
 
@@ -43,6 +54,7 @@ myproject/
 │   │   ├── EnvLoader.php
 │   │   ├── helpers.php         # e(), __()
 │   │   ├── HttpException.php
+│   │   ├── Installer.php       # Setup run by Composer
 │   │   ├── Lang.php
 │   │   ├── Request.php
 │   │   ├── Response.php
@@ -72,11 +84,14 @@ myproject/
 
 ## Configuration
 
-Copy `.env.example` to `.env` and adjust as needed. Values are exposed as PHP constants.
+Settings live in `.env`, created by the installer (`composer configure`) or copied by hand from `.env.example`. Values are exposed as PHP constants.
 
 ```ini
-APP_ENV=development
+# production hides error details, development shows them
+APP_ENV=production
 APP_DEFAULT_LANG=en
+# Available languages, comma separated
+APP_LANGS=en,sk
 
 # HSTS value sent over HTTPS. Use off to disable it.
 # APP_HSTS=max-age=31536000; includeSubDomains
@@ -88,7 +103,13 @@ DB.USER=root
 DB.PASS=
 ```
 
-Dot-notation keys (`DB.HOST`) are grouped into a single array constant `DB['HOST']`.
+| Key | Default | Description |
+|---|---|---|
+| `APP_ENV` | `production` | `development` displays error details |
+| `APP_DEFAULT_LANG` | `en` | Language code, e.g. `en`, `sk`, `pt-BR` |
+| `APP_LANGS` | `en` | Available languages as a comma separated string |
+
+If `.env` or one of these keys is missing, the default is used. Dot-notation keys (`DB.HOST`) are grouped into a single array constant `DB['HOST']`. Values containing spaces, quotes or `#` are wrapped in double quotes.
 
 ---
 

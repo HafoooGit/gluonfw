@@ -274,6 +274,40 @@ test('translation helper __() uses sprintf arguments', function () {
     same('MISSING_KEY', __('missing_key'));
 });
 
+test('installer validates environment and language codes', function () {
+    same('production', App\Core\Installer::validateEnvironment(' Prod '));
+    same('development', App\Core\Installer::validateEnvironment('dev'));
+    same('pt-BR', App\Core\Installer::validateLanguage('pt_br'));
+    same('sk', App\Core\Installer::validateLanguage('SK'));
+    same('en,sk,de', App\Core\Installer::validateLanguageList('sk, de,sk,', 'en'));
+    same('en', App\Core\Installer::validateLanguageList('', 'en'));
+    foreach ([fn () => App\Core\Installer::validateEnvironment('staging'), fn () => App\Core\Installer::validateLanguage('english')] as $invalid) {
+        try {
+            $invalid();
+            throw new LogicException('Invalid input should be rejected.');
+        } catch (InvalidArgumentException) {
+        }
+    }
+});
+
+test('installer output is read back by the .env loader', function () {
+    $dir = sys_get_temp_dir() . '/fwtest_inst_' . bin2hex(random_bytes(4));
+    mkdir($dir);
+    $env = App\Core\Installer::render([
+        'APP_ENV' => 'development', 'APP_DEFAULT_LANG' => 'sk', 'APP_LANGS' => 'sk,en',
+        'DB.HOST' => 'localhost', 'DB.NAME' => 'inst_db', 'DB.USER' => 'root', 'DB.PASS' => 'a b#"c"',
+    ]);
+    file_put_contents($dir . '/.env', str_replace(['APP_ENV', 'APP_DEFAULT_LANG', 'APP_LANGS', 'DB.'], ['INST_ENV', 'INST_LANG', 'INST_LANGS', 'INSTDB.'], $env));
+    loadEnvAndDefineConstants($dir);
+    removeTree($dir);
+
+    same('development', INST_ENV);
+    same('sk', INST_LANG);
+    same('sk,en', INST_LANGS);
+    same('a b#"c"', INSTDB['PASS']);
+    truthy(!str_contains(App\Core\Installer::render([]), "\nDB.HOST"), 'Without a database the DB lines stay commented.');
+});
+
 test('.env dot notation works for Model', function () use ($root) {
     $dir = sys_get_temp_dir() . '/fwtest_env_' . bin2hex(random_bytes(4));
     mkdir($dir);

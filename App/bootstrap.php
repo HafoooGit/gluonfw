@@ -15,7 +15,15 @@ ini_set('log_errors', '1');
 
 // Load .env
 require_once __DIR__ . '/Core/EnvLoader.php';
+require_once __DIR__ . '/Core/Installer.php';
 loadEnvAndDefineConstants(dirname(__DIR__));
+
+// Settings missing from .env (or a missing .env) fall back to safe defaults
+foreach (\App\Core\Installer::DEFAULTS as $name => $value) {
+    if (!defined($name)) {
+        define($name, $value);
+    }
+}
 
 if (defined('APP_ENV') && APP_ENV === 'development') {
     ini_set('display_errors', '1');

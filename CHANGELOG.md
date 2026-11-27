@@ -22,5 +22,7 @@ Initial release.
 - Optional `Model` for database access.
 - Console entry point `bin/cli.php` with commands in `App/Config/commands.php`.
 - Test suite without dependencies: `php tests/run.php` or `composer test`.
+- Interactive setup after `composer create-project` (environment, default language, available languages, database); rerun with `composer configure`. Defaults are used with `--no-interaction`.
+- `APP_ENV` defaults to `production`, `APP_DEFAULT_LANG` to `en`, new `APP_LANGS` to `en`; missing keys or a missing `.env` fall back to these values.
 
 [0.1.0]: https://github.com/HafoooGit/gluonfw/releases/tag/v0.1.0
